@@ -1,37 +1,41 @@
-# IPRI AI Materials
+# IPRI AI
 
-Documentation and presentation materials for **IPRI AI**, a tool developed at the Institute for Information Recording of the National Academy of Sciences of Ukraine (IPRI NAS of Ukraine).
+Локальна перевірка наукових текстів. Інститут проблем реєстрації інформації НАН України.
 
-## About IPRI AI
+## Запуск у Windows
 
-IPRI AI helps review research documents for textual similarity and stylistic signals that may be associated with AI-generated writing. It supports document-based analysis and presents findings in a visual report with matched passages and source information when available.
+Двічі клацніть **Start-IPRI-AI.cmd**. Застосунок відкриється у браузері. Вікно запуску має залишатися відкритим під час перевірки.
 
-## Main capabilities
+Якщо середовище Python не підготовлено, встановіть Python 3.10 або новіший і виконайте в папці програми
 
-- **Textual similarity analysis** against a local reference collection in the baza directory, including exact copies and near matches.
-- **Source discovery** using a document's title or DOI, with available online source files considered during analysis.
-- **Matched passage review**, so users can compare highlighted text with the corresponding source excerpts.
-- **AI-writing style indicators** generated with the Luna model. The displayed estimate includes both characteristic and ambiguous signals.
-- **DOCX and PDF document workflows** with downloadable visual reports.
+~~~powershell
+python -m pip install -r requirements.txt
+python ipri_ai.py
+~~~
 
-## Materials
+Вставте API-ключ у поле «API-ключ OpenAI» або задайте змінну середовища **OPENAI_API_KEY** перед запуском. Для вебпошуку й аналізу тексту застосунок використовує GPT-6 Luna. Доступ і вартість викликів залежать від API-проєкту. Ключ із поля введення не записується на диск.
 
-The repository is intended for user and presentation materials. The following files can be added under Descrizione/:
+## Перевірка
 
-- User guide: IPRI AI Посібник користувача.docx
-- User guide (PDF): IPRI AI Посібник користувача.pdf
-- Presentation: IPRI AI Презентація.pptx
-- Test reports: Descrizione/Test/, if included
+1. Виберіть один DOCX або PDF чи папку з документами. У режимі папки враховуються вкладені папки. За один запуск приймається до 108 МіБ матеріалів, до 30 МіБ на файл.
+2. Увімкніть «Залучити бібліотеку ІПРІ AI», щоб порівнювати матеріали з DOCX і PDF у підтеках папки baza. За потреби також додайте інші джерела через «Додати файли» чи «Додати папку». У режимі папки можна окремо зіставляти документи рукопису між собою.
+3. Відкрийте «Налаштування» й виберіть способи аналізу. Можна встановити мінімальну довжину текстового збігу та межі вебпошуку, семантичного аналізу й завантаження з репозитарію. Локальні перевірки працюють без API-ключа.
+4. Перегляньте фрагменти рукопису й джерела поряд. Для PDF вказано сторінку, для DOCX — номер блока або рядок таблиці. Для вебджерела вказано адресу.
 
-## Interpreting the results
+PDF-звіт і PNG-огляд кожного документа автоматично зберігаються у папці **Звіти** поряд зі скриптом. Їх також можна завантажити зі сторінки результатів. Звіт групової перевірки містить загальний огляд і розділ для кожного успішно опрацьованого документа.
 
-Similarity and AI-style values are analytical indicators, not a final determination of plagiarism or authorship. Similarity depends on the sources available to the software and on document text extraction. AI-writing detection is probabilistic; results should be reviewed by a qualified person in context.
+## Як читати результат
 
-## Attribution
+- **Текстова схожість.** Програма рахує дослівні та майже дослівні збіги з налаштовуваним мінімумом. Слова, що збігаються з кількома джерелами, враховуються один раз. Прапорець «Виявляти підміну символів» додає нормалізацію поширених гомогліфів кирилиці, латинки та грецької абетки. Змішані абетки й невидимі знаки показано з кодами Unicode.
+- **Еталонні шаблони.** У налаштуваннях можна додати DOCX або PDF зі стандартним текстом. Знайдені фрагменти шаблонів виключаються з чисельника, навіть коли той самий фрагмент знайдено в іншому джерелі.
+- **Бібліографія та цитати.** Додатки після списку джерел перевіряються, коли програма розпізнає їхні заголовки. Числові й авторсько-датовані посилання звіряються з доступними записами бібліографії. Для підтвердження джерела використовуються DOI й назва. Випадки без достатніх даних позначаються для перегляду.
+- **Рецензування.** У звіті є зведення за розділами й джерелами. Версії групуються за DOI, а за відсутності DOI — за сумісними назвами й авторами. Дата відображається за наявності в метаданих. Збіг прізвищ позначає можливий повтор авторського тексту. Можна виключити окремий збіг або джерело з поясненням і завантажити PDF із перерахованим показником. Початковий PDF доступний окремо.
+- **Перефразування й переклади.** Базовий аналіз моделі спирається на пари зі спільними словами. Окремий семантичний режим порівнює багатомовні вектори й передає схожі пари моделі для звірення конкретних деталей. Режим потребує API-ключа й надсилає уривки рукопису та джерел до OpenAI.
+- **Таблиці й рисунки.** Програма зіставляє числові послідовності DOCX і розпізнаних структурованих таблиць PDF, а також порівнює відбитки вбудованих растрових зображень. Масштабовані й повторно стиснуті копії можна знайти за візуальною схожістю. Векторні рисунки та таблиці без розпізнаної структури цим способом не порівнюються.
+- **Вебпошук.** Застосунок шукає публікацію за DOI й назвою та перевіряє уривки для пошуку інших джерел. За наявності посилання на повний текст у картці статті застосунок пробує відкрити файл. Звіт указує, коли для звіряння був доступний лише текст вебсторінки.
+- **Стилістичні ознаки ШІ.** Програма зараховує неоднозначні ознаки до характерних і показує їх разом у звіті. Частку обчислено серед усіх слів, які оцінила модель. За самим стилем неможливо надійно встановити авторство. Риска означає, що оцінку не отримано.
+- **Скани.** Для PDF без текстового шару увімкніть розпізнавання й установіть Tesseract OCR з мовними пакетами **ukr** та **eng**. Якщо текст не прочитано, програма зазначить це у звіті.
 
-**Institute for Information Recording of the National Academy of Sciences of Ukraine**  
-IPRI NAS of Ukraine
+Папка baza розташована поряд зі скриптом. Додавайте до неї повні документи DOCX і PDF, зокрема підтеки. Точні копії з бази й файли, додані як джерела, беруть участь у зіставленні. Для одного запуску вбудована база опрацьовує до 5000 документів загальним розміром до 1 ГіБ. Для локального пошуку корпус залишається на комп’ютері. У режимі аналізу перефразувань AI отримує пари уривків.
 
-## License
-
-This repository is published under the Apache License 2.0. See the LICENSE file for details.
+Для віддаленої колекції натисніть «Підключити науковий репозитарій». Підтримуються публічні HTTPS-сторінки колекцій і документів, прямі PDF і DOCX, а також OAI-PMH з метаданими Dublin Core. У звіті вказано число переглянутих записів і доступних повних текстів.
